@@ -387,6 +387,7 @@ export default function Blogs() {
   const [author, setAuthor] = useState('SoulCheck Editorial')
   const [date, setDate] = useState(new Date().toISOString().split('T')[0])
   const [status, setStatus] = useState('Published')
+  const [coverImage, setCoverImage] = useState('')
   const [excerpt, setExcerpt] = useState('')
 
   const loadBlogs = async () => {
@@ -413,6 +414,7 @@ export default function Blogs() {
     setAuthor('SoulCheck Editorial')
     setDate(new Date().toISOString().split('T')[0])
     setStatus('Published')
+    setCoverImage('')
     setExcerpt('')
     setIsModalOpen(true)
   }
@@ -424,6 +426,7 @@ export default function Blogs() {
     setAuthor(post.author)
     setDate(post.publishDate || '')
     setStatus(post.status)
+    setCoverImage(post.coverImage || '')
     setExcerpt(post.excerpt || post.content || '')
     setIsModalOpen(true)
   }
@@ -437,6 +440,7 @@ export default function Blogs() {
       author,
       date,
       status,
+      coverImage: coverImage.trim(),
       excerpt,
       content: excerpt,
     }
@@ -535,9 +539,17 @@ export default function Blogs() {
                   <tr key={post._id} className="hover:bg-[#FFF9F0] transition">
                     <td className="py-4 pr-4">
                       <div className="flex items-start gap-3">
-                        <div className="w-9 h-9 rounded-lg bg-[#E8F5EE] text-[#07765A] flex items-center justify-center shrink-0 mt-0.5">
-                          <FileText className="w-4 h-4" />
-                        </div>
+                        {post.coverImage ? (
+                          <img
+                            src={post.coverImage}
+                            alt={post.title}
+                            className="w-9 h-9 rounded-lg object-cover shrink-0 mt-0.5 border border-[#E6D8C3]"
+                          />
+                        ) : (
+                          <div className="w-9 h-9 rounded-lg bg-[#E8F5EE] text-[#07765A] flex items-center justify-center shrink-0 mt-0.5">
+                            <FileText className="w-4 h-4" />
+                          </div>
+                        )}
                         <div>
                           <p className="font-semibold text-[#06312d]">
                             {post.title}
@@ -606,7 +618,7 @@ export default function Blogs() {
 
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-[#FFF9F0] border border-[#E6D8C3] rounded-2xl max-w-lg w-full p-6 shadow-xl">
+          <div className="bg-[#FFF9F0] border border-[#E6D8C3] rounded-2xl max-w-lg w-full p-6 shadow-xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[#E6D8C3] pb-4 mb-5">
               <h3 className="text-lg font-bold text-[#06312d]">
                 {editingPost ? 'Edit Blog Article' : 'Create New Article'}
@@ -633,6 +645,26 @@ export default function Blogs() {
                   placeholder="Enter article headline..."
                   className="w-full bg-white border border-[#E6D8C3] text-[#06312d] rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#07765A]"
                 />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#06312d] mb-1.5">
+                  Cover Image URL
+                </label>
+                <input
+                  type="url"
+                  value={coverImage}
+                  onChange={(e) => setCoverImage(e.target.value)}
+                  placeholder="https://example.com/image.jpg"
+                  className="w-full bg-white border border-[#E6D8C3] text-[#06312d] rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#07765A]"
+                />
+                {coverImage.trim() && (
+                  <img
+                    src={coverImage}
+                    alt="Cover preview"
+                    className="mt-2 h-28 w-full object-cover rounded-xl border border-[#E6D8C3]"
+                  />
+                )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
